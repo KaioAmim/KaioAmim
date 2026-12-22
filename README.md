@@ -58,7 +58,7 @@ Desenvolvedor em formação, com foco em aplicações web, sistemas de gerenciam
 
 <div align="center">
 
-<img width="85%" src="./assets/github-metrics.svg" alt="Estatísticas do GitHub e linguagens mais usadas"/>
+<img width="480" src="./assets/github-metrics.svg" alt="Estatísticas do GitHub e linguagens mais usadas"/>
 
 </div>
 
