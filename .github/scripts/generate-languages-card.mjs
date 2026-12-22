@@ -67,7 +67,7 @@ const colors = {
 const escapeXml = (value) => String(value).replace(/[&<>\"]/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
 }[char]));
-const cardStart = (width, height) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="8" fill="${colors.background}" stroke="${colors.border}" stroke-width="1.5"/>`;
+const cardStart = (width, height) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="8" fill="${colors.background}" stroke="${colors.border}" stroke-width="2.25"/>`;
 const title = (text, x, y, size = 20) => `<text x="${x}" y="${y}" fill="${colors.pink}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" font-weight="600">${escapeXml(text)}</text>`;
 
 const languageSize = languages.reduce((sum, language) => sum + language.size, 0) || 1;
