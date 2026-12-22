@@ -15,10 +15,19 @@ jobs:
       - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
 
-      - name: Gerar cartões no design do perfil
+      - name: Gerar cartão de estatísticas com a mecânica original
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: "username=${{ github.repository_owner }}&show_icons=true&theme=radical"
+          path: assets/github-stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Atualizar cartão de linguagens
         env:
-          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
-        run: node .github/scripts/generate-profile-cards.mjs
+          PROFILE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/generate-languages-card.mjs
 
       - name: Publicar cartões atualizados
         run: |
