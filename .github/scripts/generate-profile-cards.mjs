@@ -1,4 +1,5 @@
 const username = "KaioAmim";
+const displayName = "Kaio Amim";
 const token = process.env.METRICS_TOKEN;
 
 if (!token) throw new Error("A secret METRICS_TOKEN precisa estar configurada.");
@@ -101,7 +102,7 @@ const statRows = stats.map(([icon, label, value], index) => {
 
 const rankScore = stars + contributions.totalCommitContributions * 0.5 + contributions.totalPullRequestContributions * 3 + contributions.totalIssueContributions + contributions.totalRepositoriesWithContributedCommits * 0.5;
 const rank = rankScore >= 100 ? "A+" : rankScore >= 60 ? "A" : rankScore >= 30 ? "B+" : rankScore >= 15 ? "B" : "C";
-const statsSvg = `${cardStart(480, 194)}${title(`${username}'s GitHub Stats`, 24, 31)}${statRows}<circle cx="397" cy="111" r="34" fill="none" stroke="#392238" stroke-width="7"/><circle cx="397" cy="111" r="34" fill="none" stroke="${colors.pink}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(15, Math.min(205, rankScore * 1.4))} 214" transform="rotate(-90 397 111)"/><text x="397" y="118" fill="${colors.cyan}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">${rank}</text></svg>`;
+const statsSvg = `${cardStart(480, 194)}${title(`${displayName}'s GitHub Stats`, 24, 31)}${statRows}<circle cx="397" cy="111" r="34" fill="none" stroke="#392238" stroke-width="7"/><circle cx="397" cy="111" r="34" fill="none" stroke="${colors.pink}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(15, Math.min(205, rankScore * 1.4))} 214" transform="rotate(-90 397 111)"/><text x="397" y="118" fill="${colors.cyan}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">${rank}</text></svg>`;
 
 const languageSize = languages.reduce((sum, language) => sum + language.size, 0) || 1;
 const barX = 24;
