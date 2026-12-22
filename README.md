@@ -57,12 +57,12 @@ Desenvolvedor em formação, com foco em aplicações web, sistemas de gerenciam
 ### 📊 GitHub Stats:
 
 <p align="center">
-  <img width="467" src="./assets/github-stats.svg" alt="Estatísticas do GitHub"/>&nbsp;&nbsp;
-  <img width="350" src="./assets/github-languages.svg" alt="Linguagens mais usadas"/>
+  <img width="365" src="./assets/github-stats.svg" alt="Estatísticas do GitHub"/>&nbsp;&nbsp;
+  <img width="275" src="./assets/github-languages.svg" alt="Linguagens mais usadas"/>
 </p>
 
 <p align="center">
-  <img width="817" src="https://streak-stats.demolab.com/?user=KaioAmim&theme=radical&hide_border=false" alt="Sequência de contribuições no GitHub"/>
+  <img width="640" src="https://streak-stats.demolab.com/?user=KaioAmim&theme=radical&hide_border=false" alt="Sequência de contribuições no GitHub"/>
 </p>
 
 
