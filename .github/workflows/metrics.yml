@@ -22,7 +22,7 @@ jobs:
           plugin_languages_sections: most-used
           plugin_languages_limit: 8
           extras_css: |
-            svg {
+            :root {
               color: #f8f8f2;
               background-color: #141321;
               border: 1px solid #e4e2e2;
