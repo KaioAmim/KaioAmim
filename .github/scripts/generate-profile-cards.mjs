@@ -25,8 +25,10 @@ const query = `
         totalCommitContributions
         totalPullRequestContributions
         totalIssueContributions
+        totalPullRequestReviewContributions
         totalRepositoriesWithContributedCommits
       }
+      followers { totalCount }
     }
   }
 `;
@@ -51,11 +53,13 @@ async function fetchPage(after = null) {
 
 const repositories = [];
 let contributions;
+let userFollowers = 0;
 let cursor = null;
 do {
   const user = await fetchPage(cursor);
   repositories.push(...user.repositories.nodes);
   contributions = user.contributionsCollection;
+  userFollowers = user.followers.totalCount;
   cursor = user.repositories.pageInfo.hasNextPage ? user.repositories.pageInfo.endCursor : null;
 } while (cursor);
 
@@ -89,20 +93,43 @@ const cardStart = (width, height) => `<svg xmlns="http://www.w3.org/2000/svg" wi
 const title = (text, x, y, size = 20) => `<text x="${x}" y="${y}" fill="${colors.pink}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" font-weight="600">${escapeXml(text)}</text>`;
 
 const stats = [
-  ["☆", "Total Stars Earned:", stars],
-  ["◷", `Total Commits (${year}):`, contributions.totalCommitContributions],
-  ["⑂", "Total PRs:", contributions.totalPullRequestContributions],
-  ["ⓘ", "Total Issues:", contributions.totalIssueContributions],
-  ["▣", "Contributed to:", contributions.totalRepositoriesWithContributedCommits],
+  ["star", "Total Stars Earned:", stars],
+  ["clock", `Total Commits (${year}):`, contributions.totalCommitContributions],
+  ["branch", "Total PRs:", contributions.totalPullRequestContributions],
+  ["issue", "Total Issues:", contributions.totalIssueContributions],
+  ["repo", "Contributed to:", contributions.totalRepositoriesWithContributedCommits],
 ];
+const iconSvg = (name, x, y) => {
+  const paths = {
+    star: '<path d="m9 1.7 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L1.8 6.9l5-.7L9 1.7Z"/>',
+    clock: '<circle cx="9" cy="9" r="7"/><path d="M9 4.5V9l3.2 2"/>',
+    branch: '<circle cx="5" cy="3" r="1.5"/><circle cx="5" cy="15" r="1.5"/><circle cx="13" cy="6" r="1.5"/><path d="M5 4.5v9M13 7.5a4 4 0 0 1-4 4H6.5"/>',
+    issue: '<circle cx="9" cy="9" r="7"/><path d="M9 5v4.5M9 12.5v.1"/>',
+    repo: '<rect x="3" y="2" width="12" height="14" rx="1.5"/><path d="M6 5h6M6 8h6M6 11h4"/>',
+  };
+  return `<svg x="${x}" y="${y - 17}" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="${colors.yellow}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+};
 const statRows = stats.map(([icon, label, value], index) => {
   const y = 68 + index * 27;
-  return `<text x="24" y="${y}" fill="${colors.yellow}" font-family="Arial, Helvetica, sans-serif" font-size="19">${icon}</text><text x="49" y="${y}" fill="${colors.cyan}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">${escapeXml(label)}</text><text x="${label.length > 19 ? 242 : 178}" y="${y}" fill="${colors.cyan}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">${number(value)}</text>`;
+  return `${iconSvg(icon, 25, y)}<text x="49" y="${y}" fill="${colors.cyan}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">${escapeXml(label)}</text><text x="${label.length > 19 ? 242 : 178}" y="${y}" fill="${colors.cyan}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">${number(value)}</text>`;
 }).join("");
 
-const rankScore = stars + contributions.totalCommitContributions * 0.5 + contributions.totalPullRequestContributions * 3 + contributions.totalIssueContributions + contributions.totalRepositoriesWithContributedCommits * 0.5;
-const rank = rankScore >= 100 ? "A+" : rankScore >= 60 ? "A" : rankScore >= 30 ? "B+" : rankScore >= 15 ? "B" : "C";
-const statsSvg = `${cardStart(480, 194)}${title(`${displayName}'s GitHub Stats`, 24, 31)}${statRows}<circle cx="397" cy="111" r="34" fill="none" stroke="#392238" stroke-width="7"/><circle cx="397" cy="111" r="34" fill="none" stroke="${colors.pink}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(15, Math.min(205, rankScore * 1.4))} 214" transform="rotate(-90 397 111)"/><text x="397" y="118" fill="${colors.cyan}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">${rank}</text></svg>`;
+const exponentialCdf = (value) => 1 - 2 ** -value;
+const logNormalCdf = (value) => value / (1 + value);
+const rankPercentile = 100 * (1 - (
+  2 * exponentialCdf(contributions.totalCommitContributions / 250) +
+  3 * exponentialCdf(contributions.totalPullRequestContributions / 50) +
+  exponentialCdf(contributions.totalIssueContributions / 25) +
+  exponentialCdf(contributions.totalPullRequestReviewContributions / 2) +
+  4 * logNormalCdf(stars / 50) +
+  logNormalCdf(userFollowers / 10)
+) / 12);
+const rankLevels = ["S", "A+", "A", "A-", "B+", "B", "B-", "C+", "C"];
+const rankThresholds = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
+const rankIndex = rankThresholds.findIndex((threshold) => rankPercentile <= threshold);
+const rank = rankLevels[rankIndex < 0 ? rankLevels.length - 1 : rankIndex];
+const ringProgress = Math.max(0, Math.min(100, 100 - rankPercentile));
+const statsSvg = `${cardStart(480, 194)}${title(`${displayName}'s GitHub Stats`, 24, 31)}${statRows}<circle cx="397" cy="111" r="34" fill="none" stroke="#392238" stroke-width="7"/><circle cx="397" cy="111" r="34" fill="none" stroke="${colors.pink}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(ringProgress * 2.14).toFixed(2)} 214" transform="rotate(-90 397 111)"/><text x="397" y="118" fill="${colors.cyan}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">${rank}</text></svg>`;
 
 const languageSize = languages.reduce((sum, language) => sum + language.size, 0) || 1;
 const barX = 24;
