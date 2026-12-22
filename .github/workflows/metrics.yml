@@ -12,15 +12,17 @@ jobs:
   metrics:
     runs-on: ubuntu-latest
     steps:
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
       - name: Gerar cartão de estatísticas
         uses: lowlighter/metrics@v3.34
         with:
           token: ${{ secrets.METRICS_TOKEN }}
-          filename: assets/github-metrics.svg
-          base: header
-          plugin_languages: yes
-          plugin_languages_sections: most-used
-          plugin_languages_limit: 8
+          filename: github-stats.svg
+          output_action: none
+          base: activity, community, repositories
+          base_indepth: yes
           extras_css: |
             :root {
               color: #f8f8f2;
@@ -31,3 +33,37 @@ jobs:
             h1, h2, h3 {
               color: #fe428e;
             }
+
+      - name: Gerar cartão de linguagens
+        uses: lowlighter/metrics@v3.34
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: github-languages.svg
+          output_action: none
+          base: ""
+          plugin_languages: yes
+          plugin_languages_sections: most-used
+          plugin_languages_limit: 8
+          plugin_languages_details: percentage
+          extras_css: |
+            :root {
+              color: #f8f8f2;
+              background-color: #141321;
+              border: 1px solid #e4e2e2;
+              border-radius: 8px;
+            }
+            h1, h2, h3 {
+              color: #fe428e;
+            }
+
+      - name: Publicar cartões no repositório
+        run: |
+          sudo mkdir -p assets
+          sudo mv /metrics_renders/github-stats.svg assets/github-stats.svg
+          sudo mv /metrics_renders/github-languages.svg assets/github-languages.svg
+          sudo chown -R "$USER:$USER" assets
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add assets/github-stats.svg assets/github-languages.svg
+          git commit -m "Atualizar cartões de estatísticas do perfil [skip ci]" || exit 0
+          git push
