@@ -1,0 +1,23 @@
+name: Atualizar estatísticas do perfil
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gerar cartão de estatísticas
+        uses: lowlighter/metrics@v3.34
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: assets/github-metrics.svg
+          base: header
+          plugin_languages: yes
+          plugin_languages_sections: most-used
+          plugin_languages_limit: 8
