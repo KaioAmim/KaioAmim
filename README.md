@@ -62,7 +62,7 @@ Desenvolvedor em formação, com foco em aplicações web, sistemas de gerenciam
 </p>
 
 <p align="center">
-  <img width="640" src="https://streak-stats.demolab.com/?user=KaioAmim&theme=radical&hide_border=false" alt="Sequência de contribuições no GitHub"/>
+  <img height="152" src="https://streak-stats.demolab.com/?user=KaioAmim&theme=radical&hide_border=false" alt="Sequência de contribuições no GitHub"/>
 </p>
 
 
